@@ -42,3 +42,5 @@ windows-sys = { version = "0.61", features = [
 [profile.release]
 lto = "thin"
 strip = true
+# Keeps folder names of the PC that builds it out of the app.
+trim-paths = "all"

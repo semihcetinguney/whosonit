@@ -3,6 +3,12 @@ dist/
 src-tauri/target/
 src-tauri/gen/
 
+# Made by npm run release
+npm/README.md
+npm/LICENSE
+npm/*.exe
+npm/*.tgz
+
 # Local only
 *.log
 .env

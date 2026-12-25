@@ -1,0 +1,449 @@
+:root {
+  color-scheme: light dark;
+  --panel: #fbfbfb;
+  --line: #dcdfe2;
+  --ink: #1b1b1b;
+  --sub: #5a5f64;
+  --hover: #eef1f3;
+  --ask: #fff1cc;
+  --ask-hover: #ffe6a6;
+  --ask-ink: #4a3300;
+  --done: #2f6f4f;
+  --error: #b3261e;
+  --work: #0f6cbd;
+  --on-accent: #fff;
+  --track: #cfd9e2;
+  --shadow: 0 3px 9px rgba(10, 25, 40, 0.28);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --panel: #26292c;
+    --line: #43484d;
+    --ink: #f5f5f5;
+    --sub: #b9bfc5;
+    --hover: #32363a;
+    --ask: #4b3a10;
+    --ask-hover: #5f4a17;
+    --ask-ink: #ffe6a3;
+    --done: #86cfa6;
+    --error: #ff9d94;
+    --work: #6cb8f6;
+    --on-accent: #1d1f21;
+    --track: #454c53;
+    --shadow: 0 3px 9px rgba(0, 0, 0, 0.5);
+  }
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  user-select: none;
+  cursor: default;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+button:focus-visible {
+  outline: 2px solid var(--work);
+  outline-offset: -2px;
+}
+
+/* The 12px gap leaves room for the shadow. Keep it in step with MARGIN in window.rs. */
+.widget {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: max-content;
+  box-sizing: border-box;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 23px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.side-right .widget {
+  left: auto;
+  right: 12px;
+}
+.widget.open {
+  width: 400px;
+  border-radius: 10px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 8px;
+  cursor: grab;
+  touch-action: none;
+  white-space: nowrap;
+}
+.widget:not(.open) .bar {
+  border-radius: 22px;
+}
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 4px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.count-needs_input {
+  padding: 0 10px;
+  background: var(--ask);
+  color: var(--ask-ink);
+}
+.open .top {
+  gap: 0;
+  padding-left: 8px;
+}
+.filter {
+  flex: none;
+  margin-right: 4px;
+  padding: 0 8px;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: none;
+}
+.filter:hover {
+  background: var(--hover);
+}
+.filter.count-needs_input:hover {
+  background: var(--ask-hover);
+}
+.filter[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--work);
+}
+/* While filtering, the other statuses step back. */
+.top:has([aria-pressed="true"]) .filter[aria-pressed="false"]:not(:hover) {
+  opacity: 0.55;
+}
+.none {
+  padding-left: 8px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.chevron {
+  margin-left: 2px;
+}
+.open .chevron {
+  margin-left: auto;
+}
+.gear {
+  flex: none;
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-left: 1px solid var(--line);
+  cursor: pointer;
+}
+.gear:hover {
+  background: var(--hover);
+}
+
+.icon,
+.line-icon {
+  flex: none;
+}
+.icon path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon .shape {
+  stroke-width: 1.6;
+}
+.icon .glyph {
+  stroke-width: 1.8;
+}
+.icon-needs_input .shape {
+  fill: #f2b01e;
+}
+.icon-needs_input .glyph {
+  stroke: #2b1d00;
+}
+.icon-error .shape {
+  fill: var(--error);
+}
+.icon-error .glyph {
+  stroke: var(--on-accent);
+}
+.icon-working .shape {
+  stroke: var(--track);
+}
+.icon-working .glyph {
+  stroke: var(--work);
+  transform-origin: 8px 8px;
+  animation: spin 1.6s linear infinite;
+}
+.icon-done .shape,
+.icon-done .glyph {
+  stroke: var(--done);
+}
+.line-icon {
+  stroke: var(--sub);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-working .glyph {
+    animation: none;
+  }
+}
+
+.list {
+  max-height: min(610px, var(--max-list, 610px));
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border-top: 1px solid var(--line);
+  padding-bottom: 6px;
+}
+.empty {
+  margin: 0;
+  padding: 20px 16px 16px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--sub);
+}
+.group {
+  padding: 8px 8px 0;
+}
+.group-name {
+  padding: 0 8px 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sub);
+}
+/* Finished agents are quieter than the ones above them. */
+.group:not(:first-child).group-done {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.group-done .title {
+  font-weight: 400;
+}
+.agent {
+  position: relative;
+  border-radius: 6px;
+  margin-bottom: 2px;
+  overflow: hidden;
+}
+.agent-needs_input {
+  background: var(--ask);
+}
+.row {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 6px;
+  padding: 7px 8px;
+  display: flex;
+  gap: 10px;
+  cursor: pointer;
+}
+.row:hover {
+  background: var(--hover);
+}
+.agent-needs_input .row:hover {
+  background: var(--ask-hover);
+}
+/* Takes the place of the time while you point at the row. */
+.dismiss {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  opacity: 0;
+  cursor: pointer;
+}
+.agent:hover .dismiss,
+.dismiss:focus-visible {
+  opacity: 1;
+}
+.dismiss:hover {
+  background: var(--track);
+}
+.agent:has(.dismiss):hover .row .time,
+.agent:has(.dismiss:focus-visible) .row .time {
+  visibility: hidden;
+}
+.row > .icon {
+  margin-top: 2px;
+}
+.text {
+  flex: 1;
+  min-width: 0;
+}
+.line {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+.title,
+.action {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.title {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.time,
+.detail {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--sub);
+  white-space: nowrap;
+}
+.time {
+  font-variant-numeric: tabular-nums;
+}
+.agent-needs_input .row .time,
+.agent-needs_input .detail {
+  color: var(--ask-ink);
+}
+.sub {
+  display: flex;
+  gap: 8px;
+  margin: 0 8px 6px 15px;
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 17px;
+}
+.sub > .icon {
+  margin-top: 1px;
+}
+.sub .title {
+  font-size: 12px;
+  line-height: 17px;
+}
+.sub .action {
+  color: var(--sub);
+}
+
+.settings {
+  padding: 4px 16px 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.settings-name {
+  padding: 8px 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sub);
+}
+.setting {
+  width: 100%;
+  height: 34px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+button.setting {
+  cursor: pointer;
+}
+.small {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--ink);
+  text-align: center;
+  cursor: pointer;
+}
+.small:hover:not(:disabled) {
+  background: var(--hover);
+}
+.small:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.keys {
+  font-size: 13px;
+}
+.number {
+  min-width: 18px;
+  text-align: center;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.hint {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--sub);
+}
+.setting-value {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--sub);
+}
+.switch {
+  width: 40px;
+  height: 20px;
+  box-sizing: border-box;
+  padding: 3px;
+  display: flex;
+  border: 1px solid var(--sub);
+  border-radius: 10px;
+}
+.switch span {
+  width: 12px;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--sub);
+}
+[aria-checked="true"] .switch {
+  justify-content: flex-end;
+  background: var(--work);
+  border-color: var(--work);
+}
+[aria-checked="true"] .switch span {
+  background: var(--on-accent);
+}
+.notice {
+  padding: 9px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--sub);
+}

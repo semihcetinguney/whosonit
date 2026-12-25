@@ -1,0 +1,172 @@
+# whosonit
+
+A small Windows widget that floats on top of your other windows and shows what your coding agents are doing. It works with Claude Code, Codex and GitHub Copilot, also while their windows are minimized.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/pill-dark.png">
+  <img src="docs/pill-light.png" width="274" alt="The closed widget: two agents need input, one has an error and three are working">
+</picture>
+
+Click the pill to see each agent:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/widget-dark.png">
+  <img src="docs/widget-light.png" width="424" alt="The open widget: a list of agents, grouped by Needs input, Error, Working and Recently finished">
+</picture>
+
+- See which agents need you, which ones ran into an error and which are still working.
+- See what each agent is doing and for how long, with its subagents underneath.
+- Click an agent to go to it.
+- Get a Windows notification when an agent needs you.
+
+whosonit only reads files on your PC. It never controls your agents and does not send your data anywhere.
+
+## Install
+
+<!-- Before the first release: replace this note with a link to the Releases page, and check both ways to install and the uninstall steps against the real installer and npm package. -->
+
+> [!NOTE]
+> whosonit is not released yet, so the installer and the npm package below don't exist yet. Until then, you can [build it yourself](#build-it-yourself).
+
+You need Windows 10 or 11. whosonit is made and tested on Windows 11.
+
+### With the installer
+
+1. Download the `.exe` file from the Releases page of this repository.
+2. Open it and follow the steps.
+
+Windows may say that it protected your PC, because whosonit is not signed with a paid certificate. Check that you downloaded the file from this repository. Then choose **More info** and **Run anyway**.
+
+### With npm
+
+This needs [Node.js](https://nodejs.org).
+
+```powershell
+npm install -g whosonit
+whosonit
+```
+
+### Start it
+
+The widget appears in the top right corner of your main screen. There is nothing to set up: agents show up as soon as they start working.
+
+To start whosonit together with Windows, turn on **Start with Windows** in its settings. This is off by default.
+
+## Supported tools
+
+| Tool | Where it runs | What a click does |
+| --- | --- | --- |
+| Claude Code | Code tab of the Claude app | Brings the Claude app to the front, but does not open the exact chat |
+| Claude Code | Terminal | Brings the terminal to the front |
+| Codex | App | Opens the chat |
+| Codex | Terminal (CLI) | Brings the terminal to the front |
+| GitHub Copilot | App | Opens the session |
+| GitHub Copilot | Terminal (CLI) | Brings the terminal to the front |
+
+You don't need all of them. whosonit shows the ones you use.
+
+These don't show up: regular Claude chats, cloud sessions, editor extensions, and agents inside WSL or on another computer.
+
+## Use the widget
+
+- **Open or close the list:** click the pill. Drag it to move it.
+- **Show one status:** click its icon at the top of the open list. Click it again to show all.
+- **Remove an error:** point at it and click the cross. It comes back if something new goes wrong. Errors also disappear by themselves after an hour.
+- **Hide the widget:** click the line in the top right corner of the open list.
+- **Show or hide it from anywhere:** press Alt+Shift+W, or click the whosonit icon next to the clock.
+- **Quit:** right-click that icon and choose **Quit whosonit**.
+
+To try the widget without real agents, right-click the icon and choose **Made-up agents**.
+
+The widget follows the light or dark setting of Windows.
+
+## Settings
+
+Open the list and click the settings button in the top right corner.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Tools | All on | Turn off a tool that you don't want to see. Its files are then not read at all. |
+| Notify me when an agent needs me | On | Shows a Windows notification when an agent needs input or has an error, also while the widget is hidden. Click it to go to the agent. |
+| Play a sound with it | Off | Plays the Windows notification sound. |
+| Show recently finished | On | Shows the last agents that finished, with the first line of their answer. |
+| How many to show | 3 | The number of finished agents, from 1 to 10. |
+| Shortcut to show or hide | Alt+Shift+W | Click the keys to choose others. Press Backspace while choosing to turn it off. |
+| Start with Windows | Off | Starts whosonit when you sign in. |
+
+## Privacy
+
+whosonit has no account, no analytics and no network code of its own. What it reads stays on your PC.
+
+**What it reads.** Only these files, which your tools already keep in your user folder:
+
+| Tool | Files |
+| --- | --- |
+| Claude Code | In `.claude`: the `.json` status files in `sessions` and the chat files in `projects` |
+| Codex | In `.codex`: the chat files in `sessions` and the titles in `session_index.jsonl` |
+| GitHub Copilot | In `.copilot\session-state`: `events.jsonl` and `workspace.yaml` of each session, and the names of its lock files |
+
+These files hold your chats. whosonit takes out only what the widget shows, such as the title, the current action and the first line of the last answer. It never opens files with sign-in data and never changes any file of these tools.
+
+It also looks at which programs and windows are open, to tell whether an agent is still running and to bring its window to the front.
+
+**What you see.** The widget never shows a full command, because that can contain passwords. It shows a short description instead, such as "Running npm test". That description, a question or an approval request can be text that the agent wrote itself. Notifications show the name of the agent, its tool and that it needs you, but not what it asks, because Windows can show them on your lock screen.
+
+**What it saves.** Your settings, the position of the widget, and the ids of errors that you removed. These are in `%APPDATA%\dev.whosonit.widget`. The widget is drawn by WebView2, a part of Windows that Microsoft keeps up to date. It keeps its own files in `%LOCALAPPDATA%\dev.whosonit.widget`. For notifications, whosonit adds its name and icon to the Windows registry.
+
+## Good to know
+
+- **"May need approval" in Codex is a guess.** Codex does not record approvals. The text appears when a command asks to run outside the sandbox, and stays until that command ends, even if you already approved it.
+- **A click can bring the wrong terminal to the front** if you have several terminal windows open.
+- **Names can differ.** An agent has the title that its own tool gave it. Without one, whosonit uses one of your first messages. A Claude thread in a project can have another name than in the project itself.
+- **An update of a tool can break its part.** whosonit depends on files that these tools can change at any time. The other tools then keep working.
+
+## If something doesn't work
+
+- **An agent is missing:** check that its tool is on in the settings. Agents that you stopped yourself are not shown. If you moved the folder of a tool with `CLAUDE_CONFIG_DIR`, `CODEX_HOME` or `COPILOT_HOME`, set that variable for your whole Windows account, not only in one terminal.
+- **The widget is gone:** press Alt+Shift+W, click its icon next to the clock, or start whosonit again.
+- **The shortcut does nothing:** another app may already use it. The settings then say so, and you can choose other keys.
+- **There are no notifications:** check that notifications are on in the settings of whosonit and of Windows, and that Do not disturb is off.
+
+## Uninstall
+
+1. Turn off **Start with Windows** in the settings, if you turned it on.
+2. Right-click the whosonit icon next to the clock and choose **Quit whosonit**.
+3. Remove whosonit in the Windows settings under **Apps**, or run `npm uninstall -g whosonit` if you installed it with npm.
+
+To remove your settings too, delete the folders `%APPDATA%\dev.whosonit.widget` and `%LOCALAPPDATA%\dev.whosonit.widget`.
+
+## Build it yourself
+
+You need [Node.js](https://nodejs.org) 22.12 or later, the latest stable [Rust](https://rustup.rs), and the "Desktop development with C++" part of Microsoft's [C++ build tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/).
+
+Download the code and run this in its folder:
+
+```powershell
+npm install
+npm run app:build
+.\src-tauri\target\release\whosonit-app.exe
+```
+
+`npm run app:dev` starts a version that reloads when you change the code.
+
+Run the tests with:
+
+```powershell
+npm test
+cargo test --manifest-path src-tauri/Cargo.toml
+```
+
+whosonit is made with [Tauri](https://tauri.app), TypeScript and Rust.
+
+| Part | Where |
+| --- | --- |
+| The widget itself | `src/` |
+| One reader per tool | `src-tauri/src/readers/` |
+| Which agents are shown | `src-tauri/src/rules.rs` |
+| When you get a notification | `src-tauri/src/alerts.rs` |
+| Settings and removed errors | `src-tauri/src/settings.rs` |
+| Position and size | `src-tauri/src/window.rs`, `src-tauri/src/geometry.rs` |
+| Code that differs per operating system | `src-tauri/src/platform/` |
+
+Never put real session data in tests or screenshots. The made-up agents are there for that.

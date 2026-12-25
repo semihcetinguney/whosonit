@@ -34,7 +34,7 @@ struct Session {
     #[serde(default)]
     cwd: String,
     started_at: i64,
-    /// When Windows started the process. Tells a session from a later process with the same number.
+    /// When the system started the process. On Windows this tells a session from a later process with the same number.
     proc_start: Option<String>,
     entrypoint: Option<String>,
     name: Option<String>,
@@ -70,7 +70,7 @@ pub struct ClaudeReader {
 
 fn is_running(session: &Session) -> bool {
     let started = session.proc_start.as_deref().and_then(|s| s.parse().ok());
-    platform::is_running(session.pid, started)
+    platform::is_running(session.pid, started, session.started_at)
 }
 
 fn millis(time: SystemTime) -> i64 {

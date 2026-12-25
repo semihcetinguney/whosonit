@@ -16,6 +16,10 @@ use crate::{
 
 /// Windows shows tray icons at 16 pixels times the screen scale. These sizes are drawn to stay sharp.
 fn icon(app: &AppHandle) -> Image<'static> {
+    // The Mac menu bar scales it down itself.
+    if cfg!(target_os = "macos") {
+        return include_image!("icons/32x32.png");
+    }
     let scale = app.primary_monitor().ok().flatten().map_or(1.0, |m| m.scale_factor());
     match (scale * 16.0).ceil() as u32 {
         0..=16 => include_image!("icons/tray-16.png"),

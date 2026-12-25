@@ -2,7 +2,7 @@ use tauri::AppHandle;
 
 use crate::alerts::Alert;
 
-/// Not built yet outside Windows.
+/// Not built yet for this system.
 pub fn notify(
     _app: &AppHandle,
     _alert: &Alert,

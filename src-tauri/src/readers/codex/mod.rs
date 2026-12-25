@@ -211,7 +211,7 @@ fn is_from_app(process: &Process) -> bool {
     process
         .parent
         .as_deref()
-        .is_some_and(|p| p.eq_ignore_ascii_case("ChatGPT.exe"))
+        .is_some_and(|p| p.eq_ignore_ascii_case("ChatGPT.exe") || ["ChatGPT.app", "Codex.app"].contains(&p))
 }
 
 impl Running {
@@ -229,7 +229,10 @@ impl Running {
     fn terminal(&self, facts: &Facts) -> Option<u32> {
         let in_terminal = |p: &&Process| {
             // Codex also starts helpers of its own.
-            let helper = p.parent.as_deref().is_none_or(|n| n.eq_ignore_ascii_case("codex.exe"));
+            let helper = p
+                .parent
+                .as_deref()
+                .is_none_or(|n| n.eq_ignore_ascii_case("codex.exe") || n == "codex");
             !helper && !is_from_app(p) && p.started_at <= facts.last_at
         };
         let found = || self.0.iter().flatten().filter(in_terminal);

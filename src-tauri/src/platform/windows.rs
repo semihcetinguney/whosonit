@@ -79,7 +79,7 @@ fn started_at(pid: u32) -> Option<u64> {
 }
 
 /// Whether the process is running. With `started`, a later process that got the same number does not count.
-pub fn is_running(pid: u32, started: Option<u64>) -> bool {
+pub fn is_running(pid: u32, started: Option<u64>, _known_at: i64) -> bool {
     match (started_at(pid), started) {
         (Some(actual), Some(expected)) => actual == expected,
         (actual, _) => actual.is_some(),
@@ -258,11 +258,11 @@ mod tests {
     fn recognizes_a_running_process_and_a_reused_number() {
         let pid = std::process::id();
         let started = started_at(pid);
-        assert!(is_running(pid, started));
-        assert!(is_running(pid, None));
-        assert!(!is_running(pid, started.map(|s| s - 1)));
+        assert!(is_running(pid, started, 0));
+        assert!(is_running(pid, None, 0));
+        assert!(!is_running(pid, started.map(|s| s - 1), 0));
         // Process numbers are multiples of four.
-        assert!(!is_running(3, None) || started_at(3).is_some());
+        assert!(!is_running(3, None, 0) || started_at(3).is_some());
     }
 
     #[test]

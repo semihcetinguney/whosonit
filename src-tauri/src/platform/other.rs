@@ -8,8 +8,8 @@ pub fn set_bounds(window: &WebviewWindow, rect: Rect) -> tauri::Result<()> {
     window.set_position(PhysicalPosition::new(rect.x, rect.y))
 }
 
-/// Not built yet outside Windows. `started` is only known there.
-pub fn is_running(_pid: u32, _started: Option<u64>) -> bool {
+/// Not built yet for this system.
+pub fn is_running(_pid: u32, _started: Option<u64>, _known_at: i64) -> bool {
     true
 }
 

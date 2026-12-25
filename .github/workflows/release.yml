@@ -1,0 +1,58 @@
+# Builds and tests everything on Windows and Mac. For a tag such as v1.0.0 it also makes a draft release,
+# which nobody else can see until it is published by hand.
+name: Build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: rustup update stable --no-self-update && rustup default stable
+      - run: npm ci
+      - run: npm test
+      - run: npm run release
+      - run: cargo test --manifest-path src-tauri/Cargo.toml
+      - uses: actions/upload-artifact@v5
+        with:
+          name: windows
+          path: |
+            release/
+            npm/whosonit-app.exe
+
+  mac:
+    needs: windows
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: rustup update stable --no-self-update && rustup default stable && rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: npm ci
+      - run: npm run release
+      - run: cargo test --manifest-path src-tauri/Cargo.toml
+      - uses: actions/download-artifact@v5
+        with:
+          name: windows
+      - run: npm run npm-package
+      - uses: actions/upload-artifact@v5
+        with:
+          name: downloads
+          path: release/
+      - if: startsWith(github.ref, 'refs/tags/v')
+        run: gh release create "$GITHUB_REF_NAME" release/* --draft --title "whosonit ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

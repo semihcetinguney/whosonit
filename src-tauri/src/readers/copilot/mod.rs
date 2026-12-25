@@ -192,7 +192,7 @@ impl Running {
             let from_app = p
                 .parent
                 .as_deref()
-                .is_some_and(|n| n.eq_ignore_ascii_case("github.exe"));
+                .is_some_and(|n| n.eq_ignore_ascii_case("github.exe") || n == "GitHub Copilot.app");
             from_app && p.started_at <= last_at
         })
     }

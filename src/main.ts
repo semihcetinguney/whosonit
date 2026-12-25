@@ -17,11 +17,14 @@ import {
   pillLabel,
   shortcutOf,
   summary,
+  systemWords,
   timeText,
 } from "./model";
 
 const DRAG_THRESHOLD = 5;
 const NOTICE_MS = 4000;
+const MAC = navigator.userAgent.includes("Macintosh");
+const WORDS = systemWords(MAC);
 
 const widget = document.getElementById("widget")!;
 const state = {
@@ -112,7 +115,7 @@ function renderBar(): HTMLElement {
     "button",
     {
       class: "gear",
-      attrs: { type: "button", "data-key": "minimize", title: "Minimize to the tray", "aria-label": "Minimize to the tray" },
+      attrs: { type: "button", "data-key": "minimize", title: WORDS.minimize, "aria-label": WORDS.minimize },
     },
     minimizeIcon(),
   );
@@ -201,7 +204,7 @@ function renderFinished(settings: Settings): HTMLElement {
 }
 
 function renderShortcut(settings: Settings): HTMLElement {
-  const text = state.recording ? "Press the keys\u2026" : (settings.shortcut ?? "Off");
+  const text = state.recording ? "Press the keys\u2026" : (settings.shortcut?.replace("Alt", MAC ? "Option" : "Alt") ?? "Off");
   const button = h("button", {
     class: "small keys",
     text,
@@ -213,7 +216,7 @@ function renderShortcut(settings: Settings): HTMLElement {
   });
   const row = h("div", { class: "setting" }, h("span", { text: "Shortcut to show or hide" }), h("span", { class: "setting-value" }, button));
   const hint = state.recording
-    ? "Use two of Ctrl, Alt, Shift and Win with a letter, number or F key. Backspace turns it off, Esc cancels."
+    ? `Use two of ${WORDS.modifiers} with a letter, number or F key. Backspace turns it off, Esc cancels.`
     : settings.shortcut && !state.shortcutWorks
       ? "Another app already uses these keys. Click them to choose others."
       : "";
@@ -231,7 +234,7 @@ function recordShortcut(e: KeyboardEvent) {
   if (e.repeat) return;
   const plain = !e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey;
   const off = plain && (e.key === "Backspace" || e.key === "Delete");
-  const shortcut = shortcutOf(e);
+  const shortcut = shortcutOf(e, MAC);
   if (e.key !== "Escape" && !off && !shortcut) return;
   state.recording = false;
   if (off || shortcut) saveSettings({ shortcut }, "Another app already uses these keys.");
@@ -245,12 +248,12 @@ function renderSettings(settings: Settings): HTMLElement {
       saveSettings({ hiddenTools: on ? others : [...others, tool] });
     }),
   );
-  const autostart = renderSwitch("autostart", "Start with Windows", state.autostart, async (on) => {
+  const autostart = renderSwitch("autostart", WORDS.autostart, state.autostart, async (on) => {
     try {
       state.autostart = await backend.setAutostart(on);
       render();
     } catch {
-      showNotice("Windows did not allow this change.");
+      showNotice(`${WORDS.system} did not allow this change.`);
     }
   });
   return h(
@@ -419,7 +422,20 @@ async function endDrag(e: PointerEvent) {
   setSide(await backend.dragEnded());
 }
 
+/** macOS focuses the first button when the widget becomes active. That looks as if someone selected it. */
+function ignoreFocusByMac() {
+  let used = false;
+  const use = () => (used = true);
+  addEventListener("keydown", use, true);
+  addEventListener("pointerdown", use, true);
+  addEventListener("blur", () => (used = false));
+  addEventListener("focusin", (e) => {
+    if (!used) (e.target as HTMLElement).blur();
+  });
+}
+
 async function start() {
+  if (MAC) ignoreFocusByMac();
   addEventListener("pointermove", endDrag);
   addEventListener("pointerover", endDrag);
   addEventListener("contextmenu", (e) => e.preventDefault());

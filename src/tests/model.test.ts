@@ -72,6 +72,7 @@ describe("shortcutOf", () => {
   it("writes the keys in a fixed order", () => {
     expect(press(87, "shiftKey", "altKey")).toBe("Alt+Shift+W");
     expect(press(49, "ctrlKey", "metaKey")).toBe("Ctrl+Win+1");
+    expect(shortcutOf({ keyCode: 49, ctrlKey: true, altKey: false, shiftKey: false, metaKey: true }, true)).toBe("Ctrl+Cmd+1");
     expect(press(120, "ctrlKey", "altKey")).toBe("Ctrl+Alt+F9");
     expect(press(32, "ctrlKey", "shiftKey")).toBe("Ctrl+Shift+Space");
   });

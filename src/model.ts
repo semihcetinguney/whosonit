@@ -136,14 +136,21 @@ export function emptyText(settings: Settings): string {
   return `Agents from ${names.length > 0 ? `${names.join(", ")} and ` : ""}${last} show up here when they start.`;
 }
 
+/** What things are called on each system. */
+export function systemWords(mac: boolean) {
+  return mac
+    ? { system: "macOS", autostart: "Start when you log in", minimize: "Hide to the menu bar", modifiers: "Ctrl, Option, Shift and Cmd" }
+    : { system: "Windows", autostart: "Start with Windows", minimize: "Minimize to the tray", modifiers: "Ctrl, Alt, Shift and Win" };
+}
+
 type KeyPress = Pick<KeyboardEvent, "keyCode" | "ctrlKey" | "altKey" | "shiftKey" | "metaKey">;
 
 /**
  * The shortcut for a key press, such as "Alt+Shift+W". Null while it is not complete.
- * It needs two of Ctrl, Alt, Shift and Win, so that it can't block normal typing or copying.
+ * It needs two of Ctrl, Alt, Shift and Win (Cmd on a Mac), so that it can't block normal typing or copying.
  */
-export function shortcutOf(e: KeyPress): string | null {
-  const modifiers = [e.ctrlKey && "Ctrl", e.altKey && "Alt", e.shiftKey && "Shift", e.metaKey && "Win"].filter((m) => m !== false);
+export function shortcutOf(e: KeyPress, mac = false): string | null {
+  const modifiers = [e.ctrlKey && "Ctrl", e.altKey && "Alt", e.shiftKey && "Shift", e.metaKey && (mac ? "Cmd" : "Win")].filter((m) => m !== false);
   // Windows registers shortcuts by this number. `code` is the place on the keyboard, which differs per layout.
   const n = e.keyCode;
   const isLetterOrDigit = (n >= 65 && n <= 90) || (n >= 48 && n <= 57);

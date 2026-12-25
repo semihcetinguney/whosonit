@@ -6,7 +6,7 @@ pub struct Process {
     pub pid: u32,
     /// In milliseconds since 1970. Zero if we may not see it.
     pub started_at: i64,
-    /// File name of the program that started this one. None if that is closed.
+    /// File name of the program that started this one, or on a Mac the app that it belongs to. None if that is closed.
     pub parent: Option<String>,
 }
 
@@ -21,10 +21,18 @@ mod windows;
 #[cfg(windows)]
 pub use windows::{focus_window_of, is_running, open_link, processes_named, set_bounds};
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
+mod macos;
+#[cfg(target_os = "macos")]
+#[path = "macos_notifications.rs"]
+mod notifications;
+#[cfg(target_os = "macos")]
+pub use macos::{focus_window_of, is_running, open_link, processes_named, set_bounds};
+
+#[cfg(not(any(windows, target_os = "macos")))]
 #[path = "other_notifications.rs"]
 mod notifications;
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 mod other;
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub use other::{focus_window_of, is_running, open_link, processes_named, set_bounds};

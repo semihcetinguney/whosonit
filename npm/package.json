@@ -1,7 +1,7 @@
 {
   "name": "whosonit",
-  "version": "0.1.0",
-  "description": "A small Windows widget that shows what your Claude Code, Codex and GitHub Copilot agents are doing",
+  "version": "1.0.0",
+  "description": "A small widget for Windows and Mac that shows what your Claude Code, Codex and GitHub Copilot agents are doing",
   "license": "MIT",
   "author": "Semih Cetinguney",
   "repository": {
@@ -9,13 +9,13 @@
     "url": "git+https://github.com/semihcetinguney/whosonit.git",
     "directory": "npm"
   },
-  "keywords": ["claude-code", "codex", "copilot", "agents", "widget", "windows"],
+  "keywords": ["claude-code", "codex", "copilot", "agents", "widget", "windows", "macos"],
   "type": "module",
   "bin": {
     "whosonit": "whosonit.js"
   },
-  "files": ["whosonit.js", "whosonit-app.exe"],
-  "os": ["win32"],
+  "files": ["whosonit.js", "whosonit-app.exe", "whosonit.app"],
+  "os": ["win32", "darwin"],
   "cpu": ["x64", "arm64"],
   "engines": {
     "node": ">=18"

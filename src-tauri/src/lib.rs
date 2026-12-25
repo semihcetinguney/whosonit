@@ -80,7 +80,7 @@ fn set_settings(app: AppHandle, settings: Settings) -> Result<Settings, String> 
 }
 
 fn system_keys(keys: &str) -> String {
-    keys.replace("Win+", "Super+")
+    keys.replace("Win+", "Super+").replace("Cmd+", "Super+")
 }
 
 fn register(app: &AppHandle, keys: &str) -> Result<(), String> {
@@ -251,6 +251,14 @@ pub fn run() {
             }
         })
         .setup(move |app| {
+            #[cfg(target_os = "macos")]
+            {
+                // No icon in the Dock, and the widget stays when the user goes to another space.
+                app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+                if let Some(window) = app.get_webview_window("main") {
+                    window.set_visible_on_all_workspaces(true)?;
+                }
+            }
             let folder = app.path().app_config_dir().ok();
             app.manage(Placement::load(folder.as_ref().map(|dir| dir.join("position.json"))));
             let store = Store::load(folder);
@@ -263,6 +271,13 @@ pub fn run() {
             watch(app.handle().clone());
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("whosonit could not start");
+        .build(tauri::generate_context!())
+        .expect("whosonit could not start")
+        .run(|_app, _event| {
+            // Opening the app again on a Mac does not start it twice, but tells the one that runs.
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen { .. } = _event {
+                show(_app);
+            }
+        });
 }

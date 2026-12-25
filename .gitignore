@@ -7,7 +7,7 @@ src-tauri/gen/
 npm/README.md
 npm/LICENSE
 npm/*.exe
-npm/*.tgz
+release/
 
 # Local only
 *.log

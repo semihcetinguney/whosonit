@@ -26,7 +26,7 @@ whosonit only reads files on your PC. It never controls your agents and does not
 <!-- Before the first release: replace this note with a link to the Releases page. -->
 
 > [!NOTE]
-> whosonit is not released yet, so you can't download the installer or the npm package below. Until then, you can [build it yourself](#build-it-yourself).
+> whosonit is not released yet, so you can't download it in the ways below. Until then, you can [build it yourself](#build-it-yourself).
 
 You need Windows 10 or 11. whosonit is made and tested on Windows 11.
 
@@ -38,6 +38,14 @@ You need Windows 10 or 11. whosonit is made and tested on Windows 11.
 Windows may say that it protected your PC, because whosonit is not signed with a paid certificate. Check that you downloaded the file from this repository. Then choose **More info** and **Run anyway**.
 
 The installer needs no administrator rights. It only goes online if your PC doesn't have WebView2, the part of Windows that draws the widget. It then gets WebView2 from Microsoft.
+
+### Without installing
+
+Download `whosonit.exe` from the Releases page, put it in a folder where it can stay, and open it. Windows may show the same warning as for the installer.
+
+If you move the file later, turn **Start with Windows** off and on again. To update, quit whosonit and replace the file with the new one.
+
+This needs WebView2, which is part of Windows 11. If whosonit doesn't start on Windows 10, use the installer instead.
 
 ### With npm
 
@@ -136,11 +144,11 @@ It also looks at which programs and windows are open, to tell whether an agent i
 
 If you used the installer, remove whosonit in the Windows settings under **Apps**. You can choose there to delete your settings too.
 
-If you used npm:
+If you used npm or `whosonit.exe`:
 
 1. Turn off **Start with Windows** in the settings, if you turned it on.
-2. Right-click the whosonit icon next to the clock and choose **Quit whosonit**. Otherwise npm can't remove all files.
-3. Run `npm uninstall -g whosonit`.
+2. Right-click the whosonit icon next to the clock and choose **Quit whosonit**. Otherwise not all files can be removed.
+3. Run `npm uninstall -g whosonit`, or delete `whosonit.exe`.
 
 To remove your settings too, delete the folders `%APPDATA%\dev.whosonit.widget` and `%LOCALAPPDATA%\dev.whosonit.widget`. The name and icon for notifications are in the registry, under `HKEY_CURRENT_USER\Software\Classes\AppUserModelId\dev.whosonit.widget`.
 
@@ -158,7 +166,7 @@ npm run app:build
 
 `npm run app:dev` starts a version that reloads when you change the code.
 
-`npm run release` makes the installer, in `src-tauri/target/release/bundle/nsis/`, and the npm package, in `npm/`.
+`npm run release` makes `whosonit.exe`, the installer and the npm package, and puts them in `release/`.
 
 Run the tests with:
 
@@ -179,7 +187,8 @@ whosonit is made with [Tauri](https://tauri.app), TypeScript and Rust.
 | Position and size | `src-tauri/src/window.rs`, `src-tauri/src/geometry.rs` |
 | Code that differs per operating system | `src-tauri/src/platform/` |
 | Installer | `src-tauri/installer/` and `src-tauri/tauri.conf.json` |
-| npm package | `npm/` and `scripts/npm-package.mjs` |
+| npm package | `npm/` |
+| Collecting the downloads | `scripts/release.mjs` |
 
 Never put real session data in tests or screenshots. The made-up agents are there for that.
 

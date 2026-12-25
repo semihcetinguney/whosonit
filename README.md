@@ -170,3 +170,7 @@ whosonit is made with [Tauri](https://tauri.app), TypeScript and Rust.
 | Code that differs per operating system | `src-tauri/src/platform/` |
 
 Never put real session data in tests or screenshots. The made-up agents are there for that.
+
+## License
+
+[MIT](LICENSE)

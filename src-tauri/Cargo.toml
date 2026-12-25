@@ -2,6 +2,7 @@
 name = "whosonit"
 version = "0.1.0"
 description = "Shows what your coding agents are doing"
+license = "MIT"
 edition = "2021"
 rust-version = "1.85"
 

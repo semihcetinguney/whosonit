@@ -1,0 +1,53 @@
+name: Report a problem
+description: Something in whosonit doesn't work
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report is public.** Don't paste chats or session files, and check screenshots for names of projects and agents.
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Windows 11
+        - Windows 10
+        - Mac with Apple silicon
+        - Mac with Intel
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of whosonit
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Which tool is it about?
+      multiple: true
+      options:
+        - Claude Code in the Claude app
+        - Claude Code in a terminal
+        - Codex app
+        - Codex CLI
+        - GitHub Copilot app
+        - GitHub Copilot CLI
+        - None, it's about the widget itself
+    validations:
+      required: true
+  - type: input
+    id: tool-version
+    attributes:
+      label: Version of that tool
+      description: Many problems start when a tool gets an update, so this helps a lot.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true

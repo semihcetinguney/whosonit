@@ -1,6 +1,6 @@
 # whosonit
 
-A small widget for Windows and Mac that floats on top of your other windows and shows what your coding agents are doing. It works with Claude Code, Codex and GitHub Copilot, also while their windows are minimized.
+A small widget for Windows and Mac (beta) that floats on top of your other windows and shows what your coding agents are doing. It works with Claude Code, Codex and GitHub Copilot, also while their windows are minimized.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/pill-dark.png">
@@ -23,7 +23,7 @@ whosonit only reads files on your computer. It never controls your agents and do
 
 ## Install
 
-You need Windows 10 or 11, or macOS 12 or later. whosonit is made and tested on Windows 11. The Mac version is new and has been used much less.
+You need Windows 10 or 11, or macOS 12 or later. whosonit is made and tested on Windows 11. The Mac version is a beta: it has only been tested with made-up Claude Code agents, not yet with Codex or Copilot.
 
 ### Windows: with the installer
 
@@ -42,7 +42,7 @@ If you move the file later, turn **Start with Windows** off and on again. To upd
 
 This needs WebView2, which is part of Windows 11. If whosonit doesn't start on Windows 10, use the installer instead.
 
-### Mac
+### Mac (beta)
 
 1. Download the `.dmg` file from the [Releases page](https://github.com/semihcetinguney/whosonit/releases/latest). It works on Apple silicon and Intel.
 2. Open it and drag whosonit to **Applications**.
@@ -58,6 +58,10 @@ whosonit
 ```
 
 The app itself is inside the package, so nothing else is downloaded. You can close the terminal after starting it. Don't use `npx` if you want whosonit to start together with your computer, because `npx` only keeps a temporary copy.
+
+### New versions
+
+whosonit doesn't go online, so it can't tell you about a new version. To hear about one, choose **Watch**, **Custom** and then **Releases** at the top of [its GitHub page](https://github.com/semihcetinguney/whosonit).
 
 ### Start it
 
@@ -134,7 +138,7 @@ On a Mac these are in `~/Library/Application Support/dev.whosonit.widget`. The w
 - **"May need approval" in Codex is a guess.** Codex does not record approvals. The text appears when a command asks to run outside the sandbox, and stays until that command ends, even if you already approved it.
 - **A click can bring the wrong terminal to the front** if you have several terminal windows open.
 - **Names can differ.** An agent has the title that its own tool gave it. Without one, whosonit uses one of your first messages. A Claude thread in a project can have another name than in the project itself.
-- **An update of a tool can break its part.** whosonit depends on files that these tools can change at any time. The other tools then keep working.
+- **An update of a tool can break its part.** whosonit depends on files that these tools can change at any time. The other tools then keep working. I fix this when I can, but I can't promise how fast.
 
 ## If something doesn't work
 
@@ -142,6 +146,8 @@ On a Mac these are in `~/Library/Application Support/dev.whosonit.widget`. The w
 - **The widget is gone:** press Alt+Shift+W, click its icon next to the clock, or start whosonit again.
 - **The shortcut does nothing:** another app may already use it. The settings then say so, and you can choose other keys.
 - **There are no notifications:** check that notifications are on in the settings of whosonit and of your computer, and that Do not disturb is off. On a Mac, whosonit asks for permission the first time an agent needs you.
+
+Still not working? [Report it](https://github.com/semihcetinguney/whosonit/issues/new/choose). Reports are public, so don't paste chats or session files.
 
 ## Uninstall
 
@@ -197,6 +203,12 @@ whosonit is made with [Tauri](https://tauri.app), TypeScript and Rust.
 
 Never put real session data in tests or screenshots. The made-up agents are there for that.
 
+## Contribute
+
+Small fixes are welcome as a pull request. For a bigger change, please [open an issue](https://github.com/semihcetinguney/whosonit/issues) first.
+
 ## License
 
 [MIT](LICENSE)
+
+whosonit is an independent project. It is not made or endorsed by Anthropic, OpenAI or GitHub.

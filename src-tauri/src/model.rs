@@ -58,6 +58,13 @@ impl Tool {
     pub const ALL: [Tool; 3] = [Tool::ClaudeCode, Tool::Codex, Tool::Copilot];
 }
 
+/// How far an agent is in its own to-do list, such as step 5 of 9.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct Step {
+    pub number: usize,
+    pub total: usize,
+}
+
 /// Times are in milliseconds since 1970.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -65,6 +72,8 @@ pub struct Subagent {
     pub id: String,
     pub title: String,
     pub action: String,
+    /// None if the agent keeps no to-do list, or does not record it.
+    pub step: Option<Step>,
     pub status: Status,
     pub started_at: i64,
     pub status_since: i64,

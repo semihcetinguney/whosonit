@@ -5,6 +5,7 @@
 //! those are never opened.
 
 mod events;
+mod todos;
 mod tools;
 
 use std::{
@@ -268,6 +269,7 @@ impl Session {
             id: format!("copilot:{id}"),
             title: self.title(),
             action: action.into(),
+            step: facts.todos.current().filter(|_| status != Status::Done),
             status,
             started_at: facts.turn_at,
             status_since: since,
@@ -291,6 +293,8 @@ fn subagents(id: &str, facts: &Facts) -> Vec<Subagent> {
             id: format!("copilot:{id}:{}", sub.id),
             title: sub.title.clone(),
             action: action.into(),
+            // Subagents work on the list of Copilot itself.
+            step: None,
             status,
             started_at: sub.started_at,
             status_since: since,

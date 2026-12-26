@@ -196,6 +196,7 @@ impl History {
                     id: format!("claude:{id}"),
                     title: title(None, facts.cwd.as_deref().unwrap_or_default(), facts),
                     action: facts.reply.clone().unwrap_or_else(|| "Finished".into()),
+                    step: None,
                     status: Status::Done,
                     started_at: facts.turn_at.unwrap_or(done_at),
                     status_since: done_at,
@@ -297,6 +298,7 @@ impl Known {
                 id: format!("claude:{}", session.session_id),
                 title,
                 action,
+                step: facts.step(),
                 status,
                 started_at,
                 status_since: since,
@@ -351,6 +353,7 @@ impl Known {
                     .filter(|d| !d.trim().is_empty())
                     .unwrap_or_else(|| "Subagent".into()),
                 action: transcript.facts.action().into(),
+                step: transcript.facts.step(),
                 status: Status::Working,
                 started_at,
                 status_since: started_at,

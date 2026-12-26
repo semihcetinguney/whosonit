@@ -6,6 +6,7 @@ const agent = (id: string, status: Status): Agent => ({
   status,
   title: id,
   action: "",
+  step: null,
   source: "codex_app",
   startedAt: 0,
   statusSince: 0,

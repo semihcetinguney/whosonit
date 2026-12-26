@@ -109,6 +109,7 @@ mod tests {
                 id: "a".into(),
                 title: "Fix the menu".into(),
                 action: "Asks to run secret things".into(),
+                step: None,
                 status,
                 started_at: 0,
                 status_since: since,

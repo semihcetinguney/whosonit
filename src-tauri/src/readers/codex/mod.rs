@@ -3,6 +3,7 @@
 //! Every chat has a file in `sessions/<year>/<month>/<day>/`, and `session_index.jsonl` has the titles.
 //! Nothing else in the folder is opened. Older chats are compressed, and those are never active.
 
+mod plan;
 mod rollout;
 mod tools;
 
@@ -265,6 +266,7 @@ fn subagent(meta: &Meta, facts: &Facts, live: bool) -> Option<Subagent> {
         id: format!("codex:{}", meta.id),
         title,
         action: action.into(),
+        step: facts.plan.current(),
         status,
         started_at: facts.turn_at,
         status_since: since,
@@ -316,6 +318,7 @@ fn agent(
             id: format!("codex:{}", meta.id),
             title,
             action,
+            step: facts.plan.current().filter(|_| status != Status::Done),
             status,
             started_at: facts.turn_at,
             status_since: since,

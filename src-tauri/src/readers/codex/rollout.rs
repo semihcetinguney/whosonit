@@ -5,9 +5,13 @@ use std::path::Path;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::tools::{describe, Call};
+use super::{
+    plan::plan,
+    tools::{describe, Call},
+};
 use crate::readers::{
     jsonl::Follower,
+    steps::Steps,
     text::{keep_best_prompt, millis, plain_line, shorten},
 };
 
@@ -66,6 +70,8 @@ pub struct Facts {
     /// When Codex asked something that the user has not answered yet, and what.
     pub question: Option<(String, i64)>,
     first_prompt: Option<String>,
+    /// The to-do list of this turn.
+    pub plan: Steps,
     /// First line of the last answer.
     pub reply: Option<String>,
 }
@@ -181,6 +187,7 @@ impl Facts {
             "task_started" => {
                 self.end_turn(Turn::Open);
                 self.turn_at = at;
+                self.plan = Steps::default();
                 self.reply = None;
             }
             "task_complete" => {
@@ -221,6 +228,9 @@ impl Facts {
                 let input = payload["input"].as_str().unwrap_or(text("arguments"));
                 if text("name") == "request_user_input_async" {
                     self.question = Some((question_text(input), at));
+                }
+                if let Some(plan) = plan(text("name"), input) {
+                    self.plan = plan;
                 }
                 self.calls.push(describe(text("call_id"), text("name"), input));
             }
@@ -288,6 +298,20 @@ mod tests {
         let f = facts(&lines);
         assert!(matches!(f.turn, Turn::Done(_)));
         assert_eq!(f.reply.as_deref(), Some("Done."));
+    }
+
+    #[test]
+    fn a_plan_belongs_to_one_turn() {
+        let script = r#"tools.update_plan({plan:[{step:"a",status:"completed"},{step:"b",status:"in_progress"}]})"#;
+        let mut lines = vec![
+            event("task_started"),
+            call("a", script),
+            call("b", "tools.view_image({})"),
+        ];
+        let step = facts(&lines).plan.current().unwrap();
+        assert_eq!((step.number, step.total), (2, 2));
+        lines.push(event("task_started"));
+        assert_eq!(facts(&lines).plan.current(), None);
     }
 
     #[test]

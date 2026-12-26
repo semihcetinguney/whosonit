@@ -6,9 +6,13 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use super::tools::{describe, Call};
-use crate::readers::{
-    jsonl::Follower,
-    text::{keep_best_prompt, millis, plain_line, shorten},
+use crate::{
+    model::Step,
+    readers::{
+        jsonl::Follower,
+        steps::{State, Steps},
+        text::{keep_best_prompt, millis, plain_line, shorten},
+    },
 };
 
 /// Only the fields we use. Everything else in the file is skipped while reading.
@@ -60,6 +64,12 @@ pub struct Facts {
     thread_title: Option<String>,
     /// The heading of the checklist that Claude keeps in a project. Says what the thread is about.
     checklist: Option<String>,
+    /// The steps in that checklist.
+    checklist_steps: Steps,
+    /// The to-do list of a session outside a project. Newer models don't keep one there.
+    tasks: Steps,
+    /// Calls that add a task. Its number is in their result.
+    new_tasks: Vec<String>,
     /// Start of the first message, for sessions that Claude did not give a title.
     first_prompt: Option<String>,
     /// When the first line was written.
@@ -78,6 +88,22 @@ pub struct Facts {
     pub reply: Option<String>,
     pub entrypoint: Option<String>,
     pub cwd: Option<String>,
+}
+
+/// The steps of a project checklist, which has a heading and then a line such as "✓ Read the code" for each step.
+fn checklist_steps(text: &str) -> Steps {
+    Steps::whole(text.lines().filter_map(|line| match line.trim_start().chars().next()? {
+        '✓' => Some(State::Done),
+        '✱' => Some(State::Active),
+        '○' => Some(State::Open),
+        _ => None,
+    }))
+}
+
+/// The number in "Task #3 created successfully: Read the code".
+fn task_number(result: &Value) -> Option<&str> {
+    let text = result.as_str().or_else(|| result[0]["text"].as_str())?;
+    text.strip_prefix("Task #")?.split_once(' ').map(|(number, _)| number)
 }
 
 /// The first line of a message. In a project, the message of the user is wrapped in tags.
@@ -172,6 +198,11 @@ impl Facts {
         !self.turn_open && self.calls.is_empty()
     }
 
+    /// The step Claude is on in its to-do list.
+    pub fn step(&self) -> Option<Step> {
+        self.checklist_steps.current().or_else(|| self.tasks.current())
+    }
+
     fn end_turn(&mut self) {
         self.turn_open = false;
         self.done_at = None;
@@ -194,6 +225,25 @@ impl Facts {
             "mcp__hearthbot__rename_thread" => self.thread_title = first_line("title").or(self.thread_title.take()),
             "mcp__hearthbot__update_progress_checklist" => {
                 self.checklist = first_line("text").or(self.checklist.take());
+                self.checklist_steps = checklist_steps(input["text"].as_str().unwrap_or_default());
+            }
+            // Older versions write the whole list each time.
+            "TodoWrite" => {
+                let todos = input["todos"].as_array().into_iter().flatten();
+                let states = todos.map(|t| State::named(t["status"].as_str()?));
+                self.tasks = states
+                    .collect::<Option<Vec<_>>>()
+                    .map_or_else(Steps::default, Steps::whole);
+            }
+            "TaskCreate" if !self.new_tasks.iter().any(|c| c == id) => self.new_tasks.push(id.into()),
+            "TaskUpdate" => {
+                // Claude does not always use the right name.
+                let number = ["taskId", "id", "task_id"].iter().find_map(|k| input[*k].as_str());
+                let status = input["status"].as_str().unwrap_or_default();
+                let state = State::named(status);
+                if state.is_some() || status == "deleted" {
+                    self.tasks.change(|id, _| Some(id) == number, state);
+                }
             }
             _ => {}
         }
@@ -277,6 +327,12 @@ impl Facts {
                     has_result = true;
                     let id = block.get("tool_use_id").and_then(Value::as_str);
                     self.calls.retain(|c| Some(c.id.as_str()) != id);
+                    if let Some(at) = self.new_tasks.iter().position(|c| Some(c.as_str()) == id) {
+                        self.new_tasks.remove(at);
+                        if let Some(number) = task_number(&block["content"]) {
+                            self.tasks.add(vec![(number.into(), State::Open)]);
+                        }
+                    }
                 }
                 Some("text") if text.is_empty() => {
                     text = block.get("text").and_then(Value::as_str).unwrap_or_default();
@@ -448,6 +504,47 @@ mod tests {
         let rename = uses("b", "mcp__hearthbot__rename_thread", json!({"title": "Add a cart"}));
         assert_eq!(facts(&[prompt(1), list.clone()]).title(), Some("Build the cart"));
         assert_eq!(facts(&[prompt(1), rename, list]).title(), Some("Add a cart"));
+    }
+
+    #[test]
+    fn knows_the_step_in_a_project_checklist() {
+        let list = |text: &str| uses("a", "mcp__hearthbot__update_progress_checklist", json!({"text": text}));
+        let step = |entries: &[Value]| facts(entries).step().map(|s| (s.number, s.total));
+        let half = list("Build the cart\n\n✓ Read the code\n✓ Plan\n✱ Build\n○ Test");
+        assert_eq!(step(&[prompt(1), half.clone()]), Some((3, 4)));
+        assert_eq!(
+            step(&[prompt(1), half, list("Build the cart\n\n✓ Read the code\n✓ Build")]),
+            None
+        );
+        assert_eq!(step(&[prompt(1)]), None);
+    }
+
+    #[test]
+    fn knows_the_step_in_a_task_list() {
+        let created = |id: &str, content: Value| json!({"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": id, "content": content}]}});
+        let mut entries = vec![
+            prompt(1),
+            uses("a", "TaskCreate", json!({"subject": "Read"})),
+            uses("b", "TaskCreate", json!({"subject": "Build"})),
+            created("a", json!("Task #1 created successfully: Read")),
+            created(
+                "b",
+                json!([{"type": "text", "text": "Task #2 created successfully: Build"}]),
+            ),
+        ];
+        let step = |entries: &[Value]| facts(entries).step().map(|s| (s.number, s.total));
+        assert_eq!(step(&entries), Some((1, 2)));
+        entries.push(uses("c", "TaskUpdate", json!({"taskId": "1", "status": "completed"})));
+        entries.push(uses(
+            "d",
+            "TaskUpdate",
+            json!({"task_id": "2", "status": "in_progress"}),
+        ));
+        assert_eq!(step(&entries), Some((2, 2)));
+        entries.push(uses("e", "TaskUpdate", json!({"taskId": "1", "status": "deleted"})));
+        assert_eq!(step(&entries), Some((1, 1)));
+        let todos = json!({"todos": [{"content": "A", "status": "completed"}, {"content": "B", "status": "in_progress"}, {"content": "C", "status": "pending"}]});
+        assert_eq!(step(&[prompt(1), uses("a", "TodoWrite", todos)]), Some((2, 3)));
     }
 
     #[test]

@@ -333,16 +333,19 @@ button:focus-visible {
   font-weight: 600;
 }
 .time,
+.step,
 .detail {
   font-size: 12px;
   line-height: 17px;
   color: var(--sub);
   white-space: nowrap;
 }
-.time {
+.time,
+.step {
   font-variant-numeric: tabular-nums;
 }
 .agent-needs_input .row .time,
+.agent-needs_input .row .step,
 .agent-needs_input .detail {
   color: var(--ask-ink);
 }

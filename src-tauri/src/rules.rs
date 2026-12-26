@@ -46,6 +46,7 @@ mod tests {
             id: id.into(),
             title: id.into(),
             action: String::new(),
+            step: None,
             status,
             started_at: since,
             status_since: since,

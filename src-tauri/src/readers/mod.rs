@@ -6,7 +6,9 @@ mod command;
 pub mod copilot;
 mod jsonl;
 pub mod sample;
+mod steps;
 mod text;
+mod tokens;
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
 

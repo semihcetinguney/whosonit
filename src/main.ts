@@ -70,6 +70,10 @@ function clock(item: Subagent): HTMLElement {
   return el;
 }
 
+function stepText({ step }: Subagent): HTMLElement | null {
+  return step && h("span", { class: "step", text: `Step ${step.number}/${step.total}` });
+}
+
 function tick() {
   const now = Date.now();
   for (const { el, item } of clocks) {
@@ -291,7 +295,7 @@ function renderSubagent(sub: Subagent): HTMLElement {
     h(
       "div",
       { class: "text" },
-      h("div", { class: "line" }, h("span", { class: "title", text: sub.title }), clock(sub)),
+      h("div", { class: "line" }, h("span", { class: "title", text: sub.title }), stepText(sub), clock(sub)),
       h("div", { class: "action", text: sub.action }),
     ),
   );
@@ -327,7 +331,7 @@ function renderAgent(agent: Agent): HTMLElement {
     h(
       "div",
       { class: "text" },
-      h("div", { class: "line" }, h("span", { class: "title", text: agent.title }), clock(agent)),
+      h("div", { class: "line" }, h("span", { class: "title", text: agent.title }), stepText(agent), clock(agent)),
       h("div", { class: "line detail" }, h("span", { class: "action", text: agent.action }), h("span", { text: SOURCE_NAMES[agent.source] })),
     ),
   );

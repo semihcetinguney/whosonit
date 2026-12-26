@@ -5,7 +5,10 @@ use std::path::Path;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::tools::{describe, permission, Call};
+use super::{
+    todos::Todos,
+    tools::{describe, permission, Call},
+};
 use crate::readers::{
     jsonl::Follower,
     text::{keep_best_prompt, millis, plain_line, shorten},
@@ -78,6 +81,7 @@ pub struct Facts {
     /// The current answer asks for tools, so another answer follows.
     continues: bool,
     pub first_prompt: Option<String>,
+    pub todos: Todos,
     /// First line of the last answer.
     pub reply: Option<String>,
 }
@@ -174,6 +178,7 @@ impl Facts {
         let at = event.timestamp.as_deref().and_then(millis).unwrap_or(self.last_at);
         self.last_at = at;
         let (kind, data) = (event.kind.as_str(), &event.data);
+        self.todos.add(kind, data);
         // The answer to a request is not always marked with the subagent that asked.
         if kind == "permission.completed" {
             let id = text(data, "requestId");
@@ -342,6 +347,22 @@ mod tests {
         let f = facts(&events);
         assert!(matches!(f.turn, Turn::Done(_)));
         assert_eq!(f.reply.as_deref(), Some("Fixed."));
+    }
+
+    #[test]
+    fn follows_the_to_do_list_of_copilot_and_its_subagents() {
+        let done = |id: &str| ("tool.execution_complete", json!({"toolCallId": id, "success": true}));
+        let list = "INSERT INTO todos (id, title) VALUES ('a', 'A'), ('b', 'B')";
+        let mut events = vec![asks(), start(), call("a", "sql", json!({"query": list})), done("a")];
+        assert_eq!(facts(&events).todos.current().unwrap().number, 1);
+        let mut update = call(
+            "b",
+            "sql",
+            json!({"query": "UPDATE todos SET status = 'done' WHERE id = 'a'"}),
+        );
+        update.1["agent"] = json!("one");
+        events.extend([update, done("b")]);
+        assert_eq!(facts(&events).todos.current().unwrap().number, 2);
     }
 
     #[test]

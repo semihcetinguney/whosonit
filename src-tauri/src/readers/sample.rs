@@ -3,7 +3,7 @@
 use std::sync::{Arc, Mutex};
 
 use super::Reader;
-use crate::model::{Agent, Source, Status, Subagent, Target, Tool};
+use crate::model::{Agent, Source, Status, Step, Subagent, Target, Tool};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Scene {
@@ -70,10 +70,16 @@ fn info(id: &str, status: Status, title: &str, action: &str, started_at: i64, st
         id: id.into(),
         title: title.into(),
         action: action.into(),
+        step: None,
         status,
         started_at,
         status_since,
     }
+}
+
+fn on_step(number: usize, total: usize, info: Subagent) -> Subagent {
+    let step = Some(Step { number, total });
+    Subagent { step, ..info }
 }
 
 fn agent(info: Subagent, source: Source) -> Agent {
@@ -111,9 +117,9 @@ fn needing_you(t: i64) -> Vec<Agent> {
         t - 6 * MINUTE,
     );
     vec![
-        agent(reset, Source::CopilotCli),
+        agent(on_step(2, 4, reset), Source::CopilotCli),
         agent(images, Source::CodexCli),
-        agent(docs, Source::CopilotApp),
+        agent(on_step(3, 6, docs), Source::CopilotApp),
     ]
 }
 
@@ -163,10 +169,10 @@ fn working(t: i64) -> Vec<Agent> {
     vec![
         Agent {
             subagents,
-            ..agent(tests, Source::ClaudeCodeTab)
+            ..agent(on_step(5, 9, tests), Source::ClaudeCodeTab)
         },
         agent(dates, Source::ClaudeCodeTerminal),
-        agent(search, Source::CodexApp),
+        agent(on_step(1, 3, search), Source::CodexApp),
     ]
 }
 

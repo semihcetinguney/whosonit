@@ -14,6 +14,8 @@ export interface Subagent {
   id: string;
   title: string;
   action: string;
+  /** Null if the agent keeps no to-do list, or does not record it. */
+  step: { number: number; total: number } | null;
   status: Status;
   startedAt: number;
   statusSince: number;

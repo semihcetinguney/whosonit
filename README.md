@@ -16,6 +16,7 @@ Click the pill to see each agent:
 
 - See which agents need you, which ones ran into an error and which are still working.
 - See what each agent is doing and for how long, with its subagents underneath.
+- See which step it is on, such as **Step 5/9**, if it keeps a to-do list.
 - Click an agent to go to it.
 - Get a notification when an agent needs you.
 
@@ -136,6 +137,7 @@ On a Mac these are in `~/Library/Application Support/dev.whosonit.widget`. The w
 ## Good to know
 
 - **"May need approval" in Codex is a guess.** Codex does not record approvals. The text appears when a command asks to run outside the sandbox, and stays until that command ends, even if you already approved it.
+- **Not every agent has a step number.** It comes from the agent's own to-do list, and many agents don't make one. Newer Claude models only keep one in the threads of a Claude project. The number also goes away when every step is done, or when whosonit can't read the list with certainty.
 - **A click can bring the wrong terminal to the front** if you have several terminal windows open.
 - **Names can differ.** An agent has the title that its own tool gave it. Without one, whosonit uses one of your first messages. A Claude thread in a project can have another name than in the project itself.
 - **An update of a tool can break its part.** whosonit depends on files that these tools can change at any time. The other tools then keep working. I fix this when I can, but I can't promise how fast.

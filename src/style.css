@@ -138,8 +138,17 @@ button:focus-visible {
 .top:has([aria-pressed="true"]) .filter[aria-pressed="false"]:not(:hover) {
   opacity: 0.55;
 }
+.logo {
+  flex: none;
+  margin: 0 2px 0 6px;
+  cursor: grab;
+  touch-action: none;
+}
+/* Keeps the counts in the same place as in the pill. */
+.logo + .filter {
+  margin-left: 8px;
+}
 .none {
-  padding-left: 8px;
   font-size: 13px;
   color: var(--sub);
 }

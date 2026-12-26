@@ -4,7 +4,7 @@ A small widget for Windows and Mac (beta) that floats on top of your other windo
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/pill-dark.png">
-  <img src="docs/pill-light.png" width="274" alt="The closed widget: two agents need input, one has an error and three are working">
+  <img src="docs/pill-light.png" width="309" alt="The closed widget: two agents need input, one has an error and three are working">
 </picture>
 
 Click the pill to see each agent:

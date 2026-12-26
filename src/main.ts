@@ -1,3 +1,4 @@
+import logoUrl from "../src-tauri/icons/logo-small.svg?no-inline";
 import { type Side, backend } from "./backend";
 import { chevron, closeIcon, minimizeIcon, settingsIcon, statusIcon } from "./icons";
 import {
@@ -53,6 +54,13 @@ function h<K extends keyof HTMLElementTagNameMap>(
   return el;
 }
 
+// Made once, so that it doesn't flicker when the bar is drawn again.
+const logo = h("img", {
+  class: "logo",
+  // Without draggable=false the browser drags the picture instead of the widget.
+  attrs: { src: logoUrl, width: "20", height: "20", alt: "", title: "whosonit", draggable: "false" },
+});
+
 // Running times are updated in place every second, without rebuilding the list.
 let clocks: { el: HTMLElement; item: Subagent }[] = [];
 
@@ -87,10 +95,13 @@ function renderBar(): HTMLElement {
     return state.open ? renderFilter(g.status, look, content) : h("span", { class: look }, ...content);
   });
   // In the pill the counts are part of the button that opens it. In the open list they are filters next to it.
-  if (!state.open) bar.append(...counts);
+  if (!state.open) bar.append(logo, ...counts);
   if (groups.length === 0) bar.append(h("span", { class: "none", text: "No agents running" }));
   bar.append(chevron(state.open));
   bar.addEventListener("click", () => setOpen(!state.open));
+
+  // In the pill a click on the logo reaches the button around it. In the open list the logo is next to it.
+  logo.onclick = state.open ? () => setOpen(false) : null;
 
   if (!state.open) {
     const top = h("div", { class: "top" }, bar);
@@ -124,7 +135,7 @@ function renderBar(): HTMLElement {
     await backend.hide();
     setOpen(false);
   });
-  const top = h("div", { class: "top" }, ...counts, bar, gear, minimize);
+  const top = h("div", { class: "top" }, logo, ...counts, bar, gear, minimize);
   top.addEventListener("pointerdown", trackDrag);
   return top;
 }

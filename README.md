@@ -82,7 +82,7 @@ To start whosonit together with your computer, turn on **Start with Windows** in
 
 You don't need all of them. whosonit shows the ones you use.
 
-These don't show up: regular Claude chats, cloud sessions, editor extensions, and agents inside WSL or on another computer.
+These don't show up: regular Claude chats, cloud sessions, editor extensions, and agents inside WSL or on another computer. Threads in a Claude project only show up when they run on your computer, not in the cloud. That is because whosonit only reads files on your computer: it doesn't go online or use your sign-in.
 
 ## Use the widget
 

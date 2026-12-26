@@ -1,15 +1,16 @@
-The widget now shows the whosonit logo, so you can see at a glance which app it is.
+The widget now shows which step of its to-do list an agent is on, such as **Step 5/9**.
 
-- The robot is at the left of the pill, also when no agents are running, and stays in the same place when you open the list.
-- Point at it to see the name. Click it to open or close the list, or drag it to move the widget.
+- The number is next to the running time, also when an agent needs you or has an error.
+- It comes from the agent's own to-do list. Many agents don't make one, and then there is no number. Newer Claude models only keep one in the threads of a Claude project.
+- It works with Claude Code, Codex and GitHub Copilot. For Codex and Copilot it has only been tested with made-up agents.
 
 To update, quit whosonit from its tray or menu bar icon and install the new version over the old one. With npm: `npm install -g whosonit@latest`.
 
 | Download | For |
 | --- | --- |
-| `whosonit_1.1.0_x64-setup.exe` | Windows 10 and 11, with an installer |
+| `whosonit_1.2.0_x64-setup.exe` | Windows 10 and 11, with an installer |
 | `whosonit.exe` | Windows, to run without installing |
-| `whosonit_1.1.0_universal.dmg` | macOS 12 or later (beta), on Apple silicon and Intel |
+| `whosonit_1.2.0_universal.dmg` | macOS 12 or later (beta), on Apple silicon and Intel |
 
 With npm: `npm install -g whosonit`, then `whosonit`. The `.tgz` file is that same package.
 
